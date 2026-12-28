@@ -1,0 +1,38 @@
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quest Trail Admin</title>
+<style>:root{color-scheme:light dark}body{margin:0;font:16px/1.5 system-ui,sans-serif}header{background:#3d2fa8;color:#fff;padding:14px 20px}main{max-width:1100px;margin:auto;padding:16px}button,input,textarea{font:inherit;padding:8px 12px;border-radius:8px;border:1px solid #888}button{cursor:pointer}nav button{margin:0 6px 6px 0}nav .on{background:#ffc83d;color:#222}label{display:block;margin:8px 0}label input,label textarea{display:block;width:100%;box-sizing:border-box}table{border-collapse:collapse;width:100%}td,th{border-bottom:1px solid #8886;padding:6px;text-align:left;vertical-align:top;white-space:pre-line}.scroll{overflow-x:auto}</style></head>
+<body><header><b>Quest Trail · Quản trị</b> &nbsp; <a href="/" style="color:#fff">Xem website</a></header><main id="m"></main>
+<script>
+const NAMES={questions:'Câu hỏi',books:'Truyện',users:'Tài khoản',content:'Nội dung khác'};
+const FIELDS={questions:['subject','grade','question','answer'],books:['icon','title','band','pages','question','choices'],users:['username','nickname','password','role','grade','xp','paused'],content:['data']};
+const HELP={books:'pages: mỗi dòng một trang. choices: mỗi dòng một đáp án, dòng đầu là đáp án đúng.',content:'data ở dạng JSON, giữ đúng cấu trúc hiện có (site, facts, avatars, ranks, themes, quizzes).',users:'paused: 1 = tạm khoá. password: để trống nếu không đổi.'};
+let table='questions',from=0,search='',edit=null,note='';
+const m=document.getElementById('m');
+const el=(tag,text,parent=m,fn)=>{const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;parent.append(e);return e};
+const show_=v=>Array.isArray(v)?v.join('\n'):typeof v==='object'&&v?JSON.stringify(v,null,1):String(v??'');
+async function api(url,method='GET',body){const r=await fetch('/api/'+url,{method,headers:{'Content-Type':'application/json',Authorization:'Bearer '+localStorage.getItem('qt_token')},body:body&&JSON.stringify(body)});const j=await r.json();if(!r.ok)throw Object.assign(new Error(j.error),{status:r.status});return j}
+function login(text){m.textContent='';el('p',text);const n=el('input','');n.placeholder='Tài khoản admin';const p=el('input','');p.type='password';p.placeholder='Mật khẩu';
+ el('button','Đăng nhập',m,async()=>{try{const j=await api('login','POST',{nick:n.value,password:p.value});localStorage.setItem('qt_token',j.token);localStorage.setItem('qt_id',j.id);show()}catch(e){login(e.message)}})}
+async function act(fn){try{await fn();note='Đã lưu';edit=null}catch(e){note=e.message}show()}
+async function show(){
+ let rows;try{rows=await api('admin/'+table)}catch(e){return login(e.message)}
+ m.textContent='';const nav=el('nav','');Object.entries(NAMES).forEach(([k,v])=>{el('button',v,nav,()=>{table=k;from=0;search='';edit=null;note='';show()}).className=k===table?'on':''});
+ el('p',note).setAttribute('role','status');
+ const key=table==='users'?'username':table==='content'?'name':'id';
+ if(edit){const inputs={};el('h2',edit[key]??'Thêm mới');if(HELP[table])el('p',HELP[table]);
+  FIELDS[table].forEach(f=>{if(f==='username'&&edit.username)return;const l=el('label',f),long=['pages','choices','data'].includes(f),i=el(long?'textarea':'input','',l);i.value=f==='data'?JSON.stringify(edit[f],null,1):show_(edit[f]);if(long)i.rows=f==='data'?16:6;if(f==='password')i.type='password';inputs[f]=i});
+  el('button','Lưu',m,()=>act(()=>{const d={...edit,...Object.fromEntries(Object.entries(inputs).map(([k,i])=>[k,i.value]))};
+   if(table==='books')for(const f of['pages','choices'])d[f]=d[f].split('\n').map(x=>x.trim()).filter(Boolean);
+   if(table==='content')d.data=JSON.parse(d.data);
+   return api('admin/'+table,'POST',d)}));
+  el('button','Huỷ',m,()=>{edit=null;show()});return}
+ const s=el('input','');s.placeholder='Tìm kiếm (Enter)';s.value=search;s.onkeydown=e=>{if(e.key==='Enter'){search=s.value;from=0;show()}};
+ if(table!=='content')el('button','+ Thêm mới',m,()=>{edit=table==='users'?{role:'Student',grade:0,xp:0,paused:0}:{};show()});
+ const found=rows.filter(r=>JSON.stringify(r).toLowerCase().includes(search.toLowerCase()));el('p',found.length+' mục');
+ const cols=[...new Set([key,...FIELDS[table].filter(f=>f!=='password')])];
+ const box=el('div','');box.className='scroll';const t=el('table','',box),h=el('tr','',t);[...cols,''].forEach(c=>el('th',c,h));
+ found.slice(from,from+30).forEach(r=>{const tr=el('tr','',t);cols.forEach(c=>el('td',show_(r[c]).slice(0,120),tr));const a=el('td','',tr);
+  el('button','Sửa',a,()=>{edit=r;show()});if(table!=='content')el('button','Xoá',a,()=>confirm('Xoá mục này?')&&act(()=>api(`admin/${table}/${encodeURIComponent(r[key])}`,'DELETE')))});
+ if(from)el('button','← Trước',m,()=>{from-=30;show()});if(from+30<found.length)el('button','Sau →',m,()=>{from+=30;show()});
+}
+show();
+</script></body></html>

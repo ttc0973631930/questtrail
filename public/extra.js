@@ -1,5 +1,5 @@
 // Quizzes and extra games. Uses helpers from index.html when called.
-const QUIZZES = [['⚡', 'Quick Five', '5 questions for a fast warm-up', 5, 0], ['🏆', 'Grand Quiz', '10 questions, +20 ⭐ for a perfect score', 10, 0], ['❤️', 'Survival', 'Keep going until you lose 3 hearts', 999, 3]];
+const QUIZZES = [];
 const MODES = { tf: '⚖️ True or False', type: '⌨️ Type It', climb: '🧗 Mountain Climb' };
 
 function record(ok) {

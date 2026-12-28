@@ -13,12 +13,19 @@ function send(path, data) {
 db = { collection: local.collection, doc: p => ({ ...local.doc(p),
   set: d => { send(p, d); local.doc(p).set(d); },
   delete: () => { send(p, null); local.doc(p).delete(); } }) };
+async function content_() {
+  const c = await api('content');
+  [[AVATARS, c.avatars], [QUIZZES, c.quizzes], [RANKS, c.ranks], [FACTS, c.facts], [THEMES, c.themes]].forEach(([list, v]) => list.splice(0, list.length, ...(v || [])));
+  document.querySelector('h1').textContent = c.site.title;
+  INTRO = c.site.intro;
+}
 async function load_(id) {
+  await content_();
   const data = await api('data');
   store = data.store;
+  B.splice(0, B.length, ...data.books);
   E.forEach(b => b.length = 0);
   Object.values(T).forEach(s => s.forEach(b => b.length = 0));
-  B.splice(0, B.length, ...data.books);
   cards = Object.entries(store).filter(([k]) => k.startsWith('cards/')).map(([k, v]) => ({ id: k.slice(6), ...v }));
  start(id);
 }
@@ -32,4 +39,4 @@ auth = async function (isNew) {
 const leave = logout;
 logout = () => { localStorage.removeItem('qt_token'); leave(); };
 const saved = localStorage.getItem('qt_id');
-token && saved ? load_(saved).catch(() => render()) : render();
+content_().catch(() => {}).then(() => token && saved ? load_(saved) : render()).catch(() => render());

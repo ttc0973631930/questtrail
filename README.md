@@ -1,19 +1,18 @@
 # Quest Trail + MySQL
-
 Cần: Node.js 18+ và MySQL 8 (hoặc MariaDB).
-
-1. Tạo database: `mysql -u root -p < schema.sql`
-2. Đăng nhập MySQL bằng tài khoản quản trị (`mysql -u root -p`), rồi chạy các lệnh sau. Thay `mật-khẩu-của-bạn` bằng mật khẩu bạn chọn:
-   ```sql
-   CREATE USER IF NOT EXISTS 'questtrail'@'localhost' IDENTIFIED BY 'mật-khẩu-của-bạn';
-   ALTER USER 'questtrail'@'localhost' IDENTIFIED BY 'mật-khẩu-của-bạn';
-   GRANT ALL ON questtrail.* TO 'questtrail'@'localhost';
-   ```
-3. Trong `.env`, đặt `DB_USER=questtrail`, `DB_PASSWORD` đúng bằng mật khẩu vừa dùng, và `DB_NAME=questtrail`. Không dùng nguyên các giá trị mẫu trong `.env.example`.
+1. `mysql -u root -p < schema.sql`
+2. Trong MySQL: `CREATE USER 'questtrail'@'localhost' IDENTIFIED BY 'mật-khẩu'; GRANT ALL ON questtrail.* TO 'questtrail'@'localhost';`
+3. Đổi tên `.env.example` thành `.env`, điền mật khẩu.
 4. `npm install`, `npm run seed`, `npm start`
 5. Mở http://localhost:3000, đăng nhập `admin@questtrail.demo` với ADMIN_PASSWORD.
 
-Nếu gặp `ER_ACCESS_DENIED_ERROR`, thường mật khẩu trong `.env` không trùng mật khẩu MySQL hoặc tài khoản `questtrail` đã tồn tại với mật khẩu cũ. Chạy lại `ALTER USER` ở trên bằng tài khoản quản trị, cập nhật `DB_PASSWORD` cho khớp, rồi khởi động lại ứng dụng.
-
 Đưa lên mạng: bắt buộc dùng HTTPS. Điểm số do trình duyệt gửi lên nên chưa chống gian lận.
-Toán được tạo bằng công thức trong mã; câu hỏi Toán bạn thêm được lưu trong bảng questions.
+Toàn bộ câu hỏi (kể cả Toán) và sách nằm trong MySQL; seed-data.json chỉ dùng để nạp lần đầu.
+
+## Trang quản trị: http://localhost:3000/admin.html
+Quản lý tài khoản, câu hỏi, sách và nội dung trang (tiêu đề, cấp bậc, avatar, loại quiz, hình nền, "bạn có biết").
+Nếu đã cài bản trước: chạy lại `schema.sql`, xoá dữ liệu bảng questions và books (`TRUNCATE questions; TRUNCATE books;`, mất câu hỏi tự thêm), rồi `npm run seed`.
+
+## Trang quản trị
+Mở http://localhost:3000/admin.html (hoặc nút 🛠️ Quản trị trên website) để quản lý câu hỏi, truyện, tài khoản và nội dung khác.
+`npm run seed` nạp dữ liệu mẫu từ seed-data.json vào các bảng còn trống. Cài mới nên dùng một cơ sở dữ liệu trống.
