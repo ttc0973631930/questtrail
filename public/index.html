@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quest Trail: K–12 practice</title>
+<meta name="claude:search" content="A K–12 learning game with Math and English flashcards and quiz challenges. Students sign up, pick a grade, earn stars and build answer streaks. A colorful study app for kids and teens.">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef4ff;--card:#fff;--ink:#1d2160;--sun:#ffc83d;--pop:#ff6b5e;--mint:#2fbf8f;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#12143a;--card:#20245a;--ink:#f1f2ff;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#12143a;--card:#20245a;--ink:#f1f2ff;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.5 Nunito,system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:20px 16px}
+h1,h2,.big{font-family:Fredoka,system-ui,sans-serif;line-height:1.15}
+h1{font-size:2.4rem;margin:8px 0}
+button,input,select{font:800 1rem Nunito,system-ui,sans-serif;border-radius:14px;border:3px solid var(--ink);padding:11px 16px}
+input,select{display:block;width:100%;margin:8px 0;background:var(--card);color:var(--ink)}
+button{background:var(--card);color:var(--ink);cursor:pointer;box-shadow:0 4px 0 var(--ink)}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ink)}
+button:focus-visible{outline:4px solid var(--pop)}
+.on,.go{background:var(--sun);color:#1d2160}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:14px 0}
+.grades{display:grid;grid-template-columns:repeat(auto-fill,minmax(54px,1fr));gap:10px}
+.grades button{border-radius:50%;aspect-ratio:1;padding:0}
+.big{display:flex;align-items:center;justify-content:center;width:100%;min-height:210px;font-size:2rem;border-radius:28px;text-align:center;margin:12px 0}
+.back{background:var(--mint);color:#1d2160}
+.ok{background:var(--mint);color:#1d2160}.no{background:var(--pop);color:#1d2160}
+.bar{height:16px;border:3px solid var(--ink);border-radius:20px;overflow:hidden}.bar i{display:block;height:100%;background:var(--mint)}
+.bit{position:fixed;top:-12px;width:10px;height:14px;animation:fall 1.4s ease-in forwards;pointer-events:none}
+@keyframes fall{to{transform:translateY(105vh) rotate(600deg)}}
+@media(prefers-reduced-motion:reduce){.bit{display:none}}
+select{background:var(--card);color:var(--ink)}
+.item{border-top:2px solid var(--ink);padding:8px 0}[hidden]{display:none!important}
+body{background-image:radial-gradient(circle at 10% 0,#ffc83d55,transparent 35%),radial-gradient(circle at 100% 20%,#ff6b5e44,transparent 35%)}
+h1{text-align:center}
+.flip{display:block;width:100%;height:300px;padding:0;border:0;background:none;box-shadow:none;perspective:900px;margin:14px 0}.flip:active{transform:none;box-shadow:none}
+.in{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .6s}.turn .in{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:18px;border-radius:28px;border:8px dashed #fff;color:#fff;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:linear-gradient(135deg,#6a4cff,#d9418c);box-shadow:0 10px 24px #0004}
+.rear{transform:rotateY(180deg);background:linear-gradient(135deg,#087f8c,#14663f)}.ico{font-size:3rem}.txt{font:700 1.8rem Fredoka,system-ui,sans-serif}
+@media(prefers-reduced-motion:reduce){.in{transition:none}}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr)}.tiles button{min-height:72px;overflow-wrap:anywhere}button:disabled{opacity:.55;cursor:default}
+.balloon{border-radius:50%;min-height:110px!important;background:#ff6b5e;color:#1d2160}.tiles .balloon:nth-child(even){background:#ffc83d}
+.picker label{flex:1;min-width:140px}.picker{background:var(--card);border-radius:18px;padding:6px 14px}
+.quiz{background:var(--card);border:3px solid var(--ink);border-top:14px solid #7b5cff;border-radius:26px;padding:18px;box-shadow:0 8px 0 #7b5cff55;margin:14px 0;text-align:center}
+.qtext{font:700 1.6rem/1.3 Fredoka,system-ui,sans-serif}.medal{display:block;font-size:4rem}.medal.small{font-size:2rem;overflow-wrap:anywhere}
+.quizpick{display:block;width:100%;margin:14px 0;border:0;color:#fff;background:linear-gradient(135deg,#5b3fe0,#c22f78)}.quizpick b,.quizpick small{display:block}
+main{max-width:1100px}#join{max-width:520px;margin:auto}h1{font-size:clamp(2.4rem,7vw,4rem);background:linear-gradient(135deg,#5b3fe0,#c22f78);color:#fff;border-radius:28px;padding:24px 12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0 32px}.tile{background:var(--card);color:var(--ink);border:3px solid var(--ink);border-radius:22px;padding:18px;text-align:center}.tile b,.tile small{display:block}
+.cols{display:grid;gap:24px}.cols>*{min-width:0}@media(min-width:820px){.cols{grid-template-columns:2fr 1fr;align-items:start}}
+.item.glow{border:3px solid #ffc83d;border-radius:14px;padding:8px 10px;margin:8px 0;font-weight:800;animation:glow 1.6s ease-in-out infinite alternate}
+@keyframes glow{from{box-shadow:0 0 4px #ffc83d}to{box-shadow:0 0 20px 4px #ffc83d}}@media(prefers-reduced-motion:reduce){.item.glow{animation:none;box-shadow:0 0 12px #ffc83d}}
+</style>
+</head>
+<body>
+<main><h1>🗺️ Quest Trail ✨</h1><div id="join" hidden><input id="nick" maxlength="30" placeholder="Nickname (not your real name)" aria-label="Nickname"><input id="pw" type="password" placeholder="Password" aria-label="Password"><label>🎓 Grade (for sign up)<select id="jg"></select></label><label>📘 Subject (for sign up)<select id="js"><option>Math</option><option>English</option><option>Science</option><option>History</option><option>Music</option></select></label><label>👤 I am a (for sign up)<select id="jr"><option>Student</option><option>Parent</option><option>Guardian</option><option>Helper-parent</option></select></label><div class="row"><button id="joinb" class="go">Sign up</button><button id="logb">Log in</button></div><small>Don’t reuse a password from another site.</small></div>
+<div id="app"></div>
+<div id="qform" hidden><h2 id="qh">Add a question</h2><select id="qs" aria-label="Subject"><option>Math</option><option>English</option><option>Science</option><option>History</option><option>Music</option></select><select id="qg" aria-label="Grade"></select><input id="qq" maxlength="200" placeholder="Question" aria-label="Question"><input id="qa" maxlength="80" placeholder="Correct answer" aria-label="Correct answer"><button id="qb" class="go">Save question</button></div>
+<div id="rform" hidden><input id="rn" maxlength="30" aria-label="New nickname"><input id="rp" type="password" placeholder="New password (leave blank to keep)" aria-label="New password"><button id="rb" class="go">Save nickname</button></div></main>
+<script src="games.js"></script>
+<script src="extra.js"></script>
+<script src="crown.js"></script>
+<script src="books/book-01.js"></script>
+<script src="books/book-02.js"></script>
+<script src="books/book-03.js"></script>
+<script src="books/book-04.js"></script>
+<script src="books/book-05.js"></script>
+<script src="books/book-06.js"></script>
+<script src="books/book-07.js"></script>
+<script src="books/book-08.js"></script>
+<script src="books/book-09.js"></script>
+<script src="books/book-10.js"></script>
+<script>
+const app=document.getElementById('app'),$=i=>document.getElementById(i);
+const rnd=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>a.map(x=>[Math.random(),x]).sort((p,q)=>p[0]-q[0]).map(p=>p[1]);
+function basic(g){
+ let a=rnd(2,9),b=rnd(2,9),c;
+ switch(g){
+  case 0:a=rnd(1,5);b=rnd(1,5);return[`${a} + ${b}`,a+b];
+  case 1:a=rnd(5,12);b=rnd(1,5);return Math.random()<.5?[`${a} + ${b}`,a+b]:[`${a} − ${b}`,a-b];
+  case 2:a=rnd(30,89);b=rnd(11,29);return Math.random()<.5?[`${a} + ${b}`,a+b]:[`${a} − ${b}`,a-b];
+  case 3:return[`${a} × ${b}`,a*b];
+  case 4:a=rnd(12,99);return[`${a} × ${b}`,a*b];
+  case 5:return[`0.${a} + 0.${b}`,(a+b)/10];
+  case 6:a=[10,20,25,50,75][rnd(0,4)];b=rnd(1,10)*20;return[`${a}% of ${b}`,a*b/100];
+  case 7:return[`−${a} + ${b} × 2`,2*b-a];
+  case 8:c=rnd(1,9);return[`Solve: ${a}x + ${c} = ${a*b+c}`,b];
+  case 9:c=rnd(1,9);return[`f(x) = x² + ${c}. Find f(${a})`,a*a+c];
+  case 10:{const t=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]][rnd(0,3)],k=rnd(1,4);return[`Right triangle with legs ${t[0]*k} and ${t[1]*k}. Hypotenuse?`,t[2]*k]}
+  case 11:a=rnd(1,10);return[`log₂(${2**a})`,a];
+  default:b=rnd(2,4);return[`f(x) = ${a}x^${b}. Find f′(1)`,a*b];
+ }
+}
+const E=[
+"First letter of “apple”:A|First letter of “ball”:B|Rhymes with “cat”:hat|A baby dog is a:puppy|Opposite of “up”:down",
+"Opposite of “hot”:cold|Plural of “box”:boxes|Rhymes with “tree”:bee|Opposite of “big”:small|A naming word is a:noun",
+"Past tense of “run”:ran|Plural of “child”:children|An action word is a:verb|“Do not” shortened:don’t|Means the same as “happy”:glad",
+"A describing word is an:adjective|Plural of “leaf”:leaves|Past tense of “bring”:brought|Opposite of “ancient”:modern|Prefix meaning “again”:re-",
+"Means the same as “enormous”:huge|A word that describes a verb:adverb|Prefix meaning “not”:un-|Comparing with “like” or “as”:simile|Past tense of “teach”:taught",
+"Giving human traits to things:personification|Opposite of “scarce”:plentiful|The lesson of a story:theme|A word joining clauses:conjunction|Means “very tired”:exhausted",
+"Comparison without “like” or “as”:metaphor|Extreme exaggeration:hyperbole|Root “bio” means:life|Who tells the story:narrator|Means “to look closely”:examine",
+"Words that imitate sounds:onomatopoeia|Hints about later events:foreshadowing|Root “aud” means:hear|A word’s feeling:connotation|Means “willing to give”:generous",
+"Contrast between expected and actual:irony|Repeated starting consonants:alliteration|A word’s dictionary meaning:denotation|Means “short-lived”:temporary|The story’s main character:protagonist",
+"Appeal to emotion:pathos|Appeal to logic:logos|Appeal to credibility:ethos|A reference to a known work:allusion|Means “to make worse”:aggravate",
+"A 14-line poem:sonnet|Speech alone on stage:soliloquy|Unstressed then stressed beat:iamb|Means “present everywhere”:ubiquitous|Placing opposites side by side:juxtaposition",
+"Repeating words at the start of lines:anaphora|A part standing for the whole:synecdoche|Means “brief in speech”:laconic|Means “practical”:pragmatic|A seemingly contradictory truth:paradox",
+"Means “fleeting”:ephemeral|Omitting conjunctions:asyndeton|Means “hard to understand”:abstruse|A mild substitute phrase:euphemism|Means “to support with evidence”:corroborate"
+].map(s=>s.split('|').map(p=>p.split(':')));
+
+
+let db,uid,isAdmin=false,mine,ready=false,blocked=false,cards=[],students=[],blocks=[],view='practice',grade=0,subject='Math',mode='cards',card,flipped=false,picked=null,streak=0,msg='',armed=null,editQ=null,editS=null,chain=Promise.resolve();
+for(let i=0;i<13;i++){for(const id of['qg','jg'])$(id).add(new Option(i?'Grade '+i:'Kindergarten',i))}
+const AK='admin@questtrail.demo';
+const mem={},load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return mem[k]??d}},save=(k,v)=>{mem[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let store=load('qt_db',null),subs=[];
+if(!store){store={};Object.entries(load('qt_users',{})).forEach(([k,u])=>{const id=k.slice(2);store['auth/'+id]={h:u.h};store['students/'+id]={nick:u.name,xp:u.xp,stats:{}}})}
+const commit=()=>{subs.forEach(f=>f())},sub=f=>{subs.push(f);f()};
+db={doc:p=>({set:d=>{store[p]=d;commit()},delete:()=>{delete store[p];commit()},onSnapshot:cb=>sub(()=>cb({exists:p in store,data:()=>store[p]}))}),
+ collection:c=>({onSnapshot:cb=>sub(()=>cb({docs:Object.keys(store).filter(k=>k.startsWith(c+'/')).map(k=>({id:k.slice(c.length+1),data:()=>store[k]}))}))})};
+const put=(path,d)=>db.doc(path).set(d),del=path=>db.doc(path).delete();
+const oldHash=async t=>{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t));return[...new Uint8Array(b)].map(x=>x.toString(16)).join('')};
+const MORE=[
+"Which is a vowel?:e|Rhymes with “dog”:log|A cat says:meow|The color of grass:green|We read a:book|First letter of “sun”:S|A baby cat is a:kitten",
+"Opposite of “in”:out|Rhymes with “sun”:fun|Plural of “dog”:dogs|We see with our:eyes|Opposite of “day”:night|A sentence ends with a:period|First letter of a name is:capital",
+"Plural of “man”:men|Opposite of “fast”:slow|“I am” shortened:I’m|Past tense of “jump”:jumped|A question ends with a:question mark|sun + flower:sunflower|Means the same as “little”:tiny",
+"Past tense of “go”:went|Plural of “mouse”:mice|Opposite of “early”:late|Means the same as “begin”:start|A word replacing a noun:pronoun|“Cannot” shortened:can’t|Sounds like “sea”:see",
+"Plural of “story”:stories|Past tense of “catch”:caught|Suffix meaning “without”:-less|Means the same as “brave”:courageous|A word showing position:preposition|Opposite of “arrive”:depart|Belonging to the dog:dog’s",
+"Prefix meaning “before”:pre-|Means the same as “reply”:respond|The time and place of a story:setting|Opposite of “victory”:defeat|A word showing strong feeling:interjection|Past tense of “choose”:chose|A person in a story:character",
+"Root “geo” means:earth|The problem in a story:conflict|Means “to guess from clues”:infer|Opposite of “expand”:shrink|A group of lines in a poem:stanza|Means “very old”:ancient|The turning point of a story:climax",
+"Root “tele” means:far|The author’s attitude:tone|The feeling a reader gets:mood|A main point to argue:thesis|Means “to make clear”:clarify|A clause that cannot stand alone:dependent|Jumping back in time:flashback",
+"A story of a person written by another:biography|Proof supporting a claim:evidence|Saying less than is meant:understatement|Means “honest and open”:candid|A story with a hidden meaning:allegory|A person opposing the hero:antagonist|Means “to weaken”:undermine",
+"Means “open to more than one meaning”:ambiguous|A brief story told to make a point:anecdote|Exaggerated imitation for humor:parody|Mocking to expose faults:satire|Means “hardworking”:diligent|An opposing argument:counterclaim|The narrator knows everything:omniscient",
+"Unrhymed iambic pentameter:blank verse|A hero’s fatal flaw:hamartia|Means “talkative”:loquacious|Addressing an absent person:apostrophe|A two-line rhyming unit:couplet|Means “stubborn”:obstinate|Relief after tragic emotion:catharsis",
+"Poem mourning the dead:elegy|Means “showing great care”:meticulous|Using a part of a verb as a noun:gerund|Repeating conjunctions:polysyndeton|A long narrative poem of heroes:epic|Means “to soothe anger”:placate|Means “secretly harmful”:insidious",
+"A short wise saying:aphorism|Reversed parallel structure:chiasmus|Means “overly wordy”:verbose|Means “having mixed feelings”:ambivalent|Stream of a character’s thoughts:stream of consciousness|Opening in the middle of action:in medias res|Means “to make less severe”:mitigate"
+];
+MORE.forEach((t,i)=>E[i].push(...t.split('|').map(p=>p.split(':'))));
+const X=[
+ (a,b)=>[[`What comes after ${a}?`,a+1],[`${a+b} − ${b}`,a]],
+ (a,b)=>[[`${a} + ? = ${a+b}`,b],[`10 more than ${a*b}`,a*b+10]],
+ (a,b)=>[[`Double ${a*b}`,2*a*b],[`Count by 5s: ${5*a}, ${5*a+5}, ?`,5*a+10]],
+ (a,b)=>[[`${a*b} ÷ ${a}`,b],[`Perimeter of a ${a} by ${b} rectangle`,2*(a+b)]],
+ (a,b)=>[[`${a*b*10} ÷ ${a}`,b*10],[`Area of a ${a*3} by ${b} rectangle`,a*3*b]],
+ (a,b)=>[[`${a}.${b} × 10`,a*10+b],[`Volume of a ${a} × ${b} × 4 box`,a*b*4]],
+ (a,b)=>[[`Mean of ${a}, ${a+b}, ${a+2*b}`,a+b],[`2:${a} = ${2*b}:?`,a*b]],
+ (a,b)=>[[`x + ${a+b} = ${a}. x = ?`,-b],[`−${a} × ${b}`,-a*b]],
+ (a,b)=>[[`√${a*a*b*b}`,a*b],[`2^${a} ÷ 2^${a-2}`,4]],
+ (a,b)=>[[`Solve: ${a}x − ${b} = ${a*a-b}`,a],[`Slope from (0, 1) to (${a}, ${a*b+1})`,b]],
+ (a,b)=>[[`Triangle angles ${a*10}° and ${b*5}°. Third angle?`,180-a*10-b*5],[`Circle radius ${a}: area is kπ. k = ?`,a*a]],
+ (a,b)=>[[`Solve: 2^x = ${2**a}`,a],[`Term 10 of ${a}, ${a+b}, ${a+2*b}, …`,a+9*b]],
+ (a,b)=>[[`∫ 2x dx from 0 to ${a}`,a*a],[`Limit of (x² − ${a*a})/(x − ${a}) as x → ${a}`,2*a]]
+];
+function math(g){if(Math.random()<.34)return basic(g);return X[g](rnd(2,9),rnd(2,9))[rnd(0,1)]}
+const T={
+Science:["We smell with our:nose|A baby frog is a:tadpole|Plants need light from the:Sun|Ice is frozen:water|A bird is covered in:feathers|We hear with our:ears|A caterpillar becomes a:butterfly|The part of a plant underground:root",
+"The planet we live on:Earth|Plants make food by:photosynthesis|Water turning to vapor:evaporation|The pull toward Earth:gravity|The organ that pumps blood:heart|The largest planet:Jupiter|An animal that eats only plants:herbivore|Vapor turning to liquid:condensation",
+"The powerhouse of the cell:mitochondrion|Symbol for water:H₂O|The center of an atom:nucleus|Rock formed from cooled magma:igneous|The unit of force:newton|The gas plants take in:carbon dioxide|Molecule carrying genes:DNA|Negatively charged particle:electron",
+"Atomic number counts an atom’s:protons|pH of pure water at 25 °C:7|Division that makes sex cells:meiosis|Force equals mass times:acceleration|Unit of electrical resistance:ohm|Particles in one mole:6.02 × 10²³|Cell part that builds proteins:ribosome|A bond that shares electrons:covalent"],
+History:["A person who leads a country may be a:president|Long ago is called the:past|A drawing of places is a:map|A place that shows old things:museum|A king’s hat is a:crown|The day you were born is your:birthday|People used these to light homes long ago:candles|Your parents’ parents are your:grandparents",
+"Builders of the pyramids at Giza:Egyptians|First US president:George Washington|Ship of the Pilgrims in 1620:Mayflower|The Great Wall is in:China|Year Columbus reached the Americas:1492|First person on the Moon:Neil Armstrong|The Colosseum is in:Rome|The Olympic Games began in:Greece",
+"Year the US declared independence:1776|Trade route linking China and the West:Silk Road|Charter sealed by King John in 1215:Magna Carta|Inventor of a movable-type press in Europe:Gutenberg|Empire of Machu Picchu:Inca|Year World War II ended:1945|The rebirth of art and learning in Europe:Renaissance|Writing system of ancient Mesopotamia:cuneiform",
+"Year the French Revolution began:1789|Year World War I began:1914|US–Soviet rivalry after 1945:Cold War|Year the Berlin Wall fell:1989|Treaty ending war with Germany in 1919:Versailles|Country where the Industrial Revolution began:Britain|1648 settlement ending the Thirty Years’ War:Peace of Westphalia|Vietnam declared independence in:1945"],
+Music:["You hit this to keep a beat:drum|The opposite of loud is:quiet|You blow into a:flute|A piano has black and white:keys|A group of singers is a:choir|A violin is played with a:bow|The opposite of fast music is:slow|A guitar makes sound with:strings",
+"Notes on a standard staff’s lines and spaces use letters A to:G|Lines in a music staff:5|Beats of a whole note in 4/4 time:4|The speed of music:tempo|Italian word for loud:forte|Italian word for soft:piano|Beats of a half note in 4/4 time:2|The leader of an orchestra:conductor",
+"A sharp raises a note by a:half step|A flat does what to a note:lowers it|Three or more notes played together:chord|The clef also called G clef:treble|The clef also called F clef:bass|Gradually getting louder:crescendo|Notes in an octave scale, counting both ends of C to C:8|Composer of the Fifth Symphony with four famous opening notes:Beethoven",
+"Relative minor of C major:A minor|Sharps in G major:1|Composer of The Four Seasons:Vivaldi|Interval from C up to G:perfect fifth|Very fast tempo marking:presto|Composer of The Magic Flute:Mozart|Gradually slowing down:ritardando|A chord’s notes played one at a time:arpeggio"]
+};
+for(const k in T)T[k]=T[k].map(t=>t.split('|').map(p=>p.split(':')));
+const ICON={Math:'🔢',English:'🔤',Science:'🔬',History:'🏛️',Music:'🎵'};
+const seen=[];
+let book=null,page=0,reply='';
+const B=window.BOOKS||[];
+function library(){
+ if(!book){el('h2','📚 Book corner');el('p','Finish a book and answer its question to earn 20 ⭐');B.forEach(b=>el('button',`${b[0]} ${b[1]} (${b[2]})${(mine.read||[]).includes(b[1])?' ✅':''}`,()=>{book=b;page=0;reply='';render()},'',row()));return}
+ const[icon,title,,pages,q,c]=book;el('h2',icon+' '+title);
+ if(page<pages.length){el('div',pages[page],null,'big');el('button','Next page ➡️',()=>{page++;render()},'go');return}
+ el('p',q);const r=row();
+ book.o=book.o||shuffle(c);
+ book.o.forEach(x=>el('button',x,()=>{
+  if(x!==c[0]){reply='🤔 Not quite. Try again!';return render()}
+  const done=mine.read||[];reply=done.includes(title)?'🎉 Correct!':'🎉 Correct! +20 ⭐';confetti();
+  if(!done.includes(title)){mine={...mine,xp:mine.xp+20,read:[...done,title]};put('students/'+uid,mine)}render()},'',r));
+ el('p',reply);el('button','📚 All books',()=>{book=null;render()});
+}
+function prefs(){streak=0;card=null;mine={...mine,grade,subject};put('students/'+uid,mine)}
+function flash(){
+ const b=el('button','',()=>{flipped=!flipped;b.classList.toggle('turn',flipped);b.setAttribute('aria-label',flipped?'Answer: '+card.a:'Question: '+card.q)},'flip'+(flipped?' turn':''));
+ b.setAttribute('aria-label','Question: '+card.q);const inner=el('span','',null,'in',b),tag=`${ICON[subject]} ${subject} · ${grade?'Grade '+grade:'Kindergarten'}`;
+ [['front','🤔',card.q,'👆 Tap to flip'],['rear','🎉',card.a,'👆 Tap to see the question']].forEach(([c,icon,text,hint])=>{const f=el('span','',null,'face '+c,inner);el('small',tag,null,'',f);el('span',icon,null,'ico',f);el('span',text,null,'txt',f);el('small',hint,null,'',f)});
+}
+function picker(){
+ const bar=row('picker');
+ const menu=(label,options,value,set)=>{const l=el('label',label,null,'',bar),m=el('select','',null,'',l);options.forEach(([v,n])=>m.add(new Option(n,v)));m.value=value;m.onchange=()=>{set(m.value);game=null;prefs()}};
+ menu('🎓 Grade',Array.from({length:13},(_,i)=>[i,i?'Grade '+i:'Kindergarten']),grade,v=>grade=+v);
+ menu('📘 Subject',Object.keys(ICON).map(k=>[k,ICON[k]+' '+k]),subject,v=>subject=v);
+}
+// name, background, card, text, light or dark, pattern
+const DIAMOND='💎 Diamond';
+const THEMES=[
+ [DIAMOND,'#cdefff','#ffffff','#0e2a52','light','linear-gradient(45deg,#ffffffcc 25%,transparent 25% 75%,#8fd3ff99 75%),linear-gradient(-45deg,#c9b8ff99 25%,transparent 25% 75%,#ffffffcc 75%)'],
+ ['🌤️ Sky','#dff3ff','#ffffff','#14305c','light','linear-gradient(#aee0ff,#eefaff)'],
+ ['🍑 Peach','#fff0e6','#ffffff','#5a2415','light','linear-gradient(135deg,#ffd9c2,#fff6ee)'],
+ ['🌿 Mint','#e6fbf1','#ffffff','#0f4634','light','radial-gradient(#9be3c4 2px,transparent 2px)'],
+ ['💜 Lavender','#f1ebff','#ffffff','#32205f','light','linear-gradient(160deg,#ddd0ff,#fbf9ff)'],
+ ['🍋 Lemon','#fffbe0','#ffffff','#4a3b00','light','radial-gradient(#ffe267 3px,transparent 3px)'],
+ ['🍭 Candy','#ffeaf5','#ffffff','#5c1640','light','linear-gradient(135deg,#ffd1ea,#d6ecff)'],
+ ['☁️ Snow','#ffffff','#f4f6fb','#1d2160','light','none'],
+ ['🌌 Space','#0c0e2b','#1c2052','#f3f4ff','dark','radial-gradient(#ffffff88 1px,transparent 1px)'],
+ ['🌊 Ocean','#05283d','#0d4260','#eafaff','dark','linear-gradient(#0a5275,#031b2b)'],
+ ['🌲 Forest','#0f2a1d','#1c4330','#edfff4','dark','linear-gradient(160deg,#1f5138,#0a1f15)'],
+ ['🍇 Grape','#25103a','#3d1f5c','#fbf0ff','dark','linear-gradient(135deg,#4a1f70,#1a0a2c)']];
+function theme(){
+ const root=document.documentElement;if(!root)return;
+ const t=THEMES.find(x=>x[0]===mine?.theme);
+ ['--bg','--card','--ink'].forEach((v,i)=>t?root.style.setProperty(v,t[i+1]):root.style.removeProperty(v));
+ root.style.colorScheme=t?t[4]:'';
+ document.body.style.backgroundImage=t?t[5]:'';
+ document.body.style.backgroundSize=t&&t[0]===DIAMOND?'90px 90px':t&&t[5].startsWith('radial')?'26px 26px':'';
+ document.body.style.minHeight='100%';
+}
+function settings(){
+ el('h2','⚙️ Settings');
+ if(uid===AK)el('p','👤 Role: Main admin');else if(!SELF.includes(roleOf(mine)))el('p','👤 Role: '+roleOf(mine));else roleMenu(app,'👤 My role',SELF,roleOf(mine),v=>{mine={...mine,role:v};put('students/'+uid,mine)});el('h2','My class');picker();
+ el('h2','🖼️ Background');
+ [['Light backgrounds','light'],['Dark backgrounds','dark']].forEach(([title,kind])=>{el('p',title);const r=row('tiles');
+  THEMES.filter(t=>t[4]===kind&&(t[0]!==DIAMOND||uid===AK)).forEach(t=>{const b=el('button',(mine.theme===t[0]?'✅ ':'')+t[0],()=>{mine={...mine,theme:t[0]};put('students/'+uid,mine)},'',r);b.style.background=t[1];b.style.color=t[3]})});
+ el('button','✨ Default (match my device)',()=>{mine={...mine,theme:''};put('students/'+uid,mine)},mine.theme?'':'on',row());
+}
+const SELF=['Student','Parent','Guardian','Helper-parent'],FAMILY=['Parent','Guardian','Helper-parent'];
+function familyLinks(x,parent){
+ if(!FAMILY.includes(roleOf(x)))return;
+ const{id,...data}=x,kids=(x.kids||[]).filter(k=>store['students/'+k]),save=v=>put('students/'+id,{...data,kids:v});
+ kids.forEach(k=>el('button','Unlink '+store['students/'+k].nick,()=>save(kids.filter(i=>i!==k)),'',parent));
+ const open=students.filter(s=>roleOf(s)==='Student'&&s.id!==AK&&!kids.includes(s.id));
+ const l=el('label','👪 Link a child',null,'',parent),m=el('select','',null,'',l);m.add(new Option('Choose a student',''));open.forEach(s=>m.add(new Option(s.nick+' ('+s.id+')',s.id)));m.onchange=()=>m.value&&save([...kids,m.value]);
+}
+function family(){
+ el('h2','👪 My children');
+ const kids=(mine.kids||[]).map(k=>store['students/'+k]).filter(Boolean);
+ if(!kids.length)el('p','No children linked yet. Ask the site admin to link your child.');
+ kids.forEach(c=>{const d=row('quiz');el('h2',(c.av||'🐼')+' '+c.nick,null,'',d);el('p',`⭐ ${c.xp} stars · 📚 ${(c.read||[]).length} books read`,null,'',d);
+  const list=Object.entries(c.stats||{});if(!list.length)el('p','No answers recorded yet.',null,'',d);list.forEach(([k,v])=>el('div',`${k}: ${v.r}/${v.t} correct`,null,'item',d))});
+}
+const roleOf=x=>x?.role||(x?.admin?'Co-admin':'Student');
+function roleMenu(parent,label,options,value,set){const l=el('label',label,null,'',parent),m=el('select','',null,'',l);options.forEach(r=>m.add(new Option(r,r)));m.value=value;m.onchange=()=>set(m.value)}
+const FACTS=['🐙 An octopus has three hearts.','🪐 A day on Venus is longer than its year.','🍯 Honey can keep for a very long time without spoiling.','🎹 A standard piano has 88 keys.','🐝 Bees dance to show others where food is.','🌙 The Moon is slowly moving away from Earth.','🦒 A giraffe has seven neck bones, like you.'];
+function tiles(list,go){const g=el('div','',null,'cards');list.forEach(([icon,name,info,view_])=>{const b=el(go?'button':'div','',go?()=>{view=view_;game=null;book=null;card=null;render()}:null,'tile',g);el('span',icon,null,'medal small',b);el('b',name,null,'',b);el('small',info,null,'',b)})}
+function decorate(){
+ if(!app.children||app.querySelector('.cols,.cards'))return;
+ const list=[['🧠','Quizzes','Race through questions','quiz'],['🎮','Games','Match, pop and climb','games'],['📚','Books','10 stories to read','books'],['😎','Avatar','Characters and badges','me']];
+ if(!uid){el('h2','✨ What’s inside');return tiles(list,false)}
+ const modes=app.querySelector('.modes');if(view!=='practice'||!modes)return;
+ const main=[];for(let n=modes;n;n=n.nextSibling)main.push(n);
+ const cols=el('div','',null,'cols'),left=el('div','',null,'',cols),side=el('aside','',null,'',cols);left.append(...main);
+ const start=app.children.length;board();side.append(...[...app.children].slice(start));
+ const goal=el('div','',null,'quiz',side),rest=100-mine.xp%100;el('b','🎯 Next level',null,'',goal);el('p',`${rest} ⭐ to go!`,null,'',goal);
+ const fact=el('div','',null,'quiz',side);el('b','💡 Did you know?',null,'',fact);el('p',FACTS[new Date().getDate()%FACTS.length],null,'',fact);
+ el('h2','🧭 Explore');tiles(list,true);
+}
+function make(){
+ const own=cards.filter(c=>c.g===grade&&c.s===subject).map(c=>[c.q,c.a]),prev=card&&card.q;
+ const band=grade<3?0:grade<6?1:grade<9?2:3,bank=subject==='Math'?own:[...(subject==='English'?E[grade]:T[subject][band]),...own];
+ if(subject!=='Math'&&!bank.length){card={q:'No questions yet',a:'OK',opts:['OK']};return}
+ for(let t=0;t<60;t++){
+  let q,a,pool=[];
+  if(subject!=='Math'||(own.length&&Math.random()<.3)){[q,a]=bank[rnd(0,bank.length-1)];pool=bank.map(c=>c[1])}
+  else[q,a]=math(grade);
+  a=String(a);const set=new Set([a]);
+  shuffle(pool).forEach(x=>{if(set.size<4)set.add(String(x))});
+  const n=Number(a),step=Number.isInteger(n)?1:.1;
+  if(subject==='Math'&&!isNaN(n))shuffle([1,-1,2,-2,10,-10]).forEach(d=>{if(set.size<4)set.add(String(Math.round((n+d*step)*10)/10))});
+  card={q,a,opts:shuffle([...set])};if(!seen.includes(q))break;
+ }
+ seen.push(card.q);if(seen.length>5)seen.shift();
+ flipped=false;picked=null;
+}
+function next(){make();render()}
+function el(tag,text,fn,cls,parent=app){const e=document.createElement(tag);e.textContent=text;if(fn)e.onclick=fn;if(cls)e.className=cls;parent.append(e);return e}
+const row=c=>el('div','',null,c||'row');
+function confetti(){for(let i=0;i<30;i++){const b=el('i','',null,'bit',document.body);b.style.left=rnd(0,100)+'vw';b.style.background=['#ffc83d','#ff6b5e','#2fbf8f','#5b8cff'][i%4];setTimeout(()=>b.remove(),2000)}}
+function answer(o){
+ if(picked!==null)return;picked=o;const ok=o===card.a,k=subject+' '+(grade||'K'),stats={...mine.stats},v=stats[k]||{r:0,t:0};
+ stats[k]={r:v.r+ok,t:v.t+1};streak=ok?streak+1:0;
+ mine={...mine,xp:mine.xp+(ok?10:0),stats};put('students/'+uid,mine);
+ if(ok)confetti();render();
+}
+function sure(k,label,fn,r){el('button',armed===k?'Confirm':label,()=>{if(armed===k){armed=null;fn()}else armed=k;render()},'no',r)}
+function render(){draw();decorate()}
+function draw(){
+ app.textContent='';theme();$('join').hidden=!!uid;
+ $('qform').hidden=!(isAdmin&&view==='questions');$('rform').hidden=!(isAdmin&&view==='students'&&editS);
+ if(msg)el('p',msg).setAttribute('role','alert');
+ if(!uid)return el('p','Sign up or log in to start practicing.');
+ if(!ready)return;
+ el('button','Log out',logout);
+ if(blocked)return el('p','This account is paused. Ask your teacher or site admin.');
+ const nav=row();[['practice','🎯 Practice'],['books','📚 Books'],['quiz','🧠 Quizzes'],['games','🎮 Games'],['crown','👑 Crown'],['me','😎 Avatar'],['settings','⚙️ Settings'],...(FAMILY.includes(roleOf(mine))?[['family','👪 My children']]:[]),...(isAdmin?[['students','👥 People'],['questions','✏️ Questions']]:[])].forEach(([k,n])=>el('button',n,()=>{view=k;book=null;game=null;card=null;render()},view===k?'on':'',nav));
+ if(view==='settings'&&mine)return settings();
+ if(view==='family'&&mine&&FAMILY.includes(roleOf(mine)))return family();
+ if(view==='quiz'&&mine)return quizzes();
+ if(view==='crown'&&mine)return crown();
+ if(view==='books'&&mine)return library();
+ if(view==='games'&&mine)return games();
+ if(view==='me'&&mine)return profile();
+ if(isAdmin&&view==='students'){
+  if(!students.some(x=>x.id!==AK))el('p','No students have signed up yet.');
+  students.filter(x=>x.id!==AK).forEach(x=>{const d=row('item'),off=blocks.includes(x.id);el('b',`${x.nick} (${roleOf(x)}): ${x.xp} stars${off?' (paused)':''}`,null,'',d);
+   el('div',Object.entries(x.stats||{}).map(([k,v])=>`${k}: ${v.r}/${v.t} correct`).join(', ')||'No challenges answered yet.',null,'',d);
+   const r=el('div','',null,'row',d),path='students/'+x.id,{id,...data}=x;
+   if(uid===AK)roleMenu(r,'👤 Role',[...SELF,'Staff','Co-admin'],roleOf(x),v=>put(path,{...data,role:v,admin:false}));else if(roleOf(x)==='Co-admin')return;
+   familyLinks(x,r);
+   el('button','Rename or new password',()=>{editS=x.id;$('rn').value=x.nick;render();$('rn').focus()},'',r);
+   el('button',off?'Unpause':'Pause',()=>off?del('blocked/'+id):put('blocked/'+id,{b:true}),'',r);
+   sure('z'+id,'Reset progress',()=>put(path,{...data,xp:0,stats:{}}),r);sure('d'+id,'Delete',()=>{del(path);del('auth/'+id);del('blocked/'+id);students.forEach(({id:pid,...p})=>{if(pid!==id&&p.kids?.includes(id))put('students/'+pid,{...p,kids:p.kids.filter(k=>k!==id)})})},r)});
+  return;
+ }
+ if(isAdmin&&view==='questions'){
+  if(!cards.length)el('p','No added questions yet. Use the form below.');
+  cards.forEach(c=>{const d=row('item');el('div',`${c.s} ${c.g||'K'}: ${c.q} → ${c.a}`,null,'',d);const r=el('div','',null,'row',d);
+   el('button','Edit',()=>{editQ=c.id;$('qs').value=c.s;$('qg').value=c.g;$('qq').value=c.q;$('qa').value=c.a;$('qh').textContent='Edit question';$('qq').focus()},'',r);
+   sure(c.id,'Delete',()=>del('cards/'+c.id),r)});
+  return;
+ }
+ if(!mine)return el('p','This account was removed. Log out and sign up again.');
+ if(!card)return next();
+ el('h2',`${mine.av||'🐼'} Hi, ${mine.nick}! ⭐ ${mine.xp}  🔥 ${streak}`);el('div',`Level ${Math.floor(mine.xp/100)+1}`);el('i','',null,'',row('bar')).style.width=mine.xp%100+'%';
+ const t=row('row modes');
+ [['cards','🃏 Flashcards'],['quiz','🏆 Challenge']].forEach(([k,n])=>el('button',n,()=>{mode=k;next()},k===mode?'on':'',t));
+ if(mode==='cards'){flash();el('button','Next card',next,'go')}
+ else{el('div',card.q,null,'big on');const o=row();card.opts.forEach(x=>el('button',x,()=>answer(x),picked===null?'':x===card.a?'ok':x===picked?'no':'',o));
+  if(picked!==null){el('p',picked===card.a?'🎉 Correct! +10 stars ⭐':`💪 Good try. The answer is ${card.a}.`);el('button','Next question',next,'go')}}
+}
+async function auth(isNew){
+ const n=$('nick').value.trim(),id=n.toLowerCase(),pw=$('pw').value;
+ if(!id||id.includes('/')||pw.length<4){msg='Enter a nickname (no “/”) and a password of at least 4 characters.';return render()}
+ const h=await oldHash(id+':'+pw),a=store['auth/'+id];
+ if(isNew&&a)msg='That nickname is taken.';
+ else if(!isNew&&(!a||a.h!==h))msg='Nickname or password doesn’t match.';
+ else{if(isNew){put('auth/'+id,{h});put('students/'+id,{nick:n,xp:0,stats:{},role:$('jr').value,grade:+$('jg').value,subject:$('js').value})}save('qt_me',id);$('pw').value='';msg='';return start(id)}
+ render();
+}
+$('joinb').onclick=()=>auth(true);$('logb').onclick=()=>auth(false);
+function logout(){save('qt_me',null);uid=null;mine=null;isAdmin=false;ready=false;card=null;view='practice';editS=editQ=null;subs=[];streak=0;render()}
+$('rb').onclick=async()=>{const x=students.find(s=>s.id===editS),n=$('rn').value.trim(),pw=$('rp').value;
+ if(pw&&pw.length<4){msg='Passwords need at least 4 characters.';return render()}
+ if(x&&n){const{id,...d}=x;put('students/'+id,{...d,nick:n});if(pw)put('auth/'+id,{h:await oldHash(id+':'+pw)})}editS=null;$('rp').value='';msg='';render()};
+$('qb').onclick=()=>{const q=$('qq').value.trim(),a=$('qa').value.trim();if(!q||!a)return;put('cards/'+(editQ||crypto.randomUUID()),{s:$('qs').value,g:+$('qg').value,q,a});editQ=null;$('qq').value=$('qa').value='';$('qh').textContent='Add a question'};
+function start(id){
+ let fresh=true;card=null;grade=0;subject='Math';
+ subs=[];uid=id;game=null;view='practice';isAdmin=id===AK;blocked=false;ready=true;
+ const list=q=>q.docs.map(d=>({id:d.id,...d.data()}));
+ db.doc('students/'+id).onSnapshot(d=>{mine=d.exists?{...d.data()}:null;isAdmin=id===AK||roleOf(mine)==='Co-admin';if(fresh&&mine){fresh=false;grade=mine.grade??0;subject=mine.subject||'Math';card=null}render()});
+ db.doc('blocked/'+id).onSnapshot(d=>{blocked=d.exists;render()});
+ db.collection('cards').onSnapshot(q=>{cards=list(q);render()});
+ db.collection('students').onSnapshot(q=>{students=list(q);render()});db.collection('blocked').onSnapshot(q=>{blocks=q.docs.map(d=>d.id);render()});
+}
+</script>
+<script src="api.js"></script>
+</body>
+</html>
